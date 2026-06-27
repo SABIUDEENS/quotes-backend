@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "Quotes Backend API",
+    "description": "Backend Internship Assignment — Quote Request Management",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Create Quote",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/quotes",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": \"Acme Corp\",\n  \"project\": \"Bridge Construction\",\n  \"estimatedValue\": 150000\n}"
+        }
+      }
+    },
+    {
+      "name": "Create Quote — Validation Error",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/quotes",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customer\": \"\",\n  \"estimatedValue\": -100\n}"
+        }
+      }
+    },
+    {
+      "name": "Get All Quotes",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/quotes"
+      }
+    },
+    {
+      "name": "Get Quote by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/quotes/1"
+      }
+    },
+    {
+      "name": "Get Quote — Not Found",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/quotes/999"
+      }
+    },
+    {
+      "name": "Analyze Quote",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/quotes/1/analyze"
+      }
+    },
+    {
+      "name": "Update Quote Status",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/quotes/1/status",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"In Review\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Update Status — Invalid Value",
+      "request": {
+        "method": "PATCH",
+        "url": "{{baseUrl}}/quotes/1/status",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Invalid Status\"\n}"
+        }
+      }
+    }
+  ]
+}

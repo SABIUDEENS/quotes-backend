@@ -1,0 +1,30 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model QuoteRequest {
+  id             Int      @id @default(autoincrement())
+  customer       String
+  project        String
+  status         String   @default("New")
+  estimatedValue Float
+  createdDate    DateTime @default(now())
+
+  analysis AnalysisResult?
+}
+
+model AnalysisResult {
+  id           Int          @id @default(autoincrement())
+  quoteId      Int          @unique
+  risk         String
+  confidence   Float
+  missingItems String       // stored as JSON string
+  analyzedAt   DateTime     @default(now())
+
+  quote QuoteRequest @relation(fields: [quoteId], references: [id])
+}
