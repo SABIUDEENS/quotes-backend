@@ -1,130 +1,110 @@
-# Quotes Backend — Backend Internship Assignment
+Quotes Backend
+Backend Internship Assignment — Node.js + TypeScript + Express
 
-A REST API service built with **Node.js + TypeScript + Express** that manages quote requests and integrates with a FastAPI AI analysis service.
 
----
+Overview
 
-## Tech Stack
+This is a REST API that manages quote requests and integrates with a FastAPI AI service for document analysis. You can create quotes, trigger analysis, and update statuses through a clean layered architecture.
 
-- **Runtime:** Node.js + TypeScript
-- **Framework:** Express.js
-- **Database:** SQLite (via sql.js — zero native dependencies)
-- **HTTP Client:** Axios (for FastAPI integration)
-- **Dev Runner:** tsx
 
----
+Tech Stack
 
-## Project Structure
+- Node.js with TypeScript
+- Express.js
+- SQLite via sql.js (no native dependencies, works out of the box)
+- Axios for calling the FastAPI service
+- tsx for running TypeScript in development
 
-```
+
+Project Structure
+
 src/
-├── controllers/     # Request/response handling
-├── routes/          # Express route definitions
-├── services/        # Business logic layer
-├── repositories/    # Database access layer
-├── middleware/      # Error handling middleware
-└── utils/           # DB initialization
-```
+  controllers/    handles HTTP requests and responses
+  routes/         defines the Express routes
+  services/       business logic lives here
+  repositories/   all database access goes through here
+  middleware/      error handling
+  utils/          database initialization
 
----
 
-## Setup & Run
+Getting Started
 
-```bash
-# Install dependencies
-npm install
+Clone the repo and install dependencies:
 
-# Start development server
-npm run dev
+  npm install
 
-# Build for production
-npm run build
-npm start
-```
+Start the development server:
 
-Server runs on `http://localhost:3000` by default.
+  npm run dev
 
----
+The server runs on http://localhost:3000
 
-## Environment Variables
 
-| Variable      | Default | Description                          |
-|---------------|---------|--------------------------------------|
-| `PORT`        | `3000`  | Port to run the server on            |
-| `FASTAPI_URL` | (none)  | Base URL of FastAPI service. If not set, mock responses are used. |
+Environment Variables
 
----
+FASTAPI_URL   (optional) Base URL of the FastAPI service.
+              If not set, the service uses mock responses automatically.
 
-## API Reference
+PORT          Port to run on. Defaults to 3000.
 
-### Health Check
-```
-GET /health
-```
 
-### Quotes
+API Endpoints
 
-| Method  | Endpoint                  | Description                          |
-|---------|---------------------------|--------------------------------------|
-| GET     | `/quotes`                 | List all quotes                      |
-| GET     | `/quotes/:id`             | Get quote by ID (includes analysis)  |
-| POST    | `/quotes`                 | Create a new quote                   |
-| POST    | `/quotes/:id/analyze`     | Analyze quote via FastAPI            |
-| PATCH   | `/quotes/:id/status`      | Update quote status                  |
+GET    /health                 Check if server is running
 
-### POST /quotes — Request Body
-```json
+GET    /quotes                 Get all quotes
+GET    /quotes/:id             Get a single quote with its analysis result
+POST   /quotes                 Create a new quote
+POST   /quotes/:id/analyze     Run AI analysis on a quote
+PATCH  /quotes/:id/status      Update the status of a quote
+
+
+Creating a Quote
+
+POST /quotes
+
 {
   "customer": "Acme Corp",
   "project": "Bridge Construction",
   "estimatedValue": 150000
 }
-```
 
-### PATCH /quotes/:id/status — Request Body
-```json
+All three fields are required. estimatedValue must be a positive number.
+
+
+Updating Status
+
+PATCH /quotes/:id/status
+
 {
   "status": "In Review"
 }
-```
-Allowed values: `New`, `In Review`, `Needs Info`, `Completed`
 
----
+Accepted values: New, In Review, Needs Info, Completed
 
-## FastAPI Integration
 
-The service calls `POST /analyze` on the configured FastAPI URL:
+FastAPI Integration
 
-**Request:**
-```json
-{ "quote_id": "Q1001" }
-```
+When you hit POST /quotes/:id/analyze, the backend calls the FastAPI service at POST /analyze:
 
-**Response:**
-```json
-{
-  "risk": "Medium",
-  "missing_items": ["Structural drawings", "Load requirements"],
-  "confidence": 91
-}
-```
+Request it sends:
+  { "quote_id": "1" }
 
-If `FASTAPI_URL` is not set, mock responses are returned automatically.
+Response it expects:
+  { "risk": "Medium", "missing_items": ["Structural drawings"], "confidence": 91 }
 
----
+If FASTAPI_URL is not configured, a mock response is returned so you can test the full flow locally without the AI service running.
 
-## Error Handling
 
-All errors return consistent JSON:
+Error Responses
 
-```json
-{ "error": "Description of what went wrong" }
-```
+All errors come back as JSON:
 
-Validation errors include a list:
-```json
-{
-  "error": "Validation failed",
-  "errors": ["customer is required", "estimatedValue must be a non-negative number"]
-}
-```
+  { "error": "Quote with id 999 not found" }
+
+Validation errors include a breakdown:
+
+  {
+    "error": "Validation failed",
+    "errors": ["customer is required", "estimatedValue must be a non-negative number"]
+  }
